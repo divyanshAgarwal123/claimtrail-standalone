@@ -44,6 +44,17 @@ class VerificationReportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unsupported fields"):
             load_report(self.path, allowed_root=self.root)
 
+    def test_report_rejects_nonobject_json(self):
+        write_json(self.path, [])
+        with self.assertRaisesRegex(ValueError, "expected a nonempty ClaimTrail verification report"):
+            load_report(self.path, allowed_root=self.root)
+
+    def test_report_identifies_missing_required_case_fields(self):
+        del self.case["observation"]
+        write_json(self.path, self.report)
+        with self.assertRaisesRegex(ValueError, "missing required fields: observation"):
+            load_report(self.path, allowed_root=self.root)
+
     def test_http_read_only_report_and_changed_source_protection(self):
         write_json(self.path, self.report)
         server = ReviewServer(("127.0.0.1", 0), Handler, None, None, self.root / "unused-labels.json", verification_report=self.path, allowed_root=self.root)

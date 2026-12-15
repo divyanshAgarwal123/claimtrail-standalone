@@ -206,8 +206,8 @@
       "sha256": "4cd9b620133d4039ac2ef8b0d876aecf468d6f934767c2a38292e27f2a6aab74"
     },
     "src/verification_report.py": {
-      "bytes": 2148,
-      "sha256": "54020efb2baa276f3440981763cc226d4c8fb5982982fe8077bc2ae98d760683"
+      "bytes": 2601,
+      "sha256": "341dade8bbaf653367404a45b1da8eddbcc076b7ab6fd785927254144f1cbf2d"
     },
     "tests/test_claimtrail.py": {
       "bytes": 1919,
@@ -238,8 +238,8 @@
       "sha256": "65434a4501cf32ce3eff8956a2b1f197327d120b96b84cb07019fe4fbb0316df"
     },
     "tests/test_verification_report.py": {
-      "bytes": 4089,
-      "sha256": "69db9b9cd7af077e13735e9186ea3d9022a613ab3bf3c5cdbc08163acf2bcfbf"
+      "bytes": 4632,
+      "sha256": "302f3f3d8df12435266ad065de942bf8e572777dba136253a55f420bf75d7751"
     },
     "web/review.css": {
       "bytes": 23684,
