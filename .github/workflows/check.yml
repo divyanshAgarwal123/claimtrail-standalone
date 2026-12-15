@@ -15,3 +15,14 @@ jobs:
         with:
           node-version: '22'
       - run: node --check web/review.js && node --check web/verification.js
+
+  handoff-minimum-python:
+    name: Handoff CLI on Python 3.9
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.9'
+      - run: python3 -B -m unittest discover -s tests -p test_handoff.py -v
+      - run: python3 -B scripts/build_handoff.py && python3 dist/claimtrail-handoff.pyz --version
