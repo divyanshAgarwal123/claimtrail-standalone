@@ -43,6 +43,33 @@ in-task full check and reuse the receipt at completion. Direct test commands
 remain useful for targeted work. A direct pass does not create a receipt, so a
 missing receipt can add a full check at the end of the turn.
 
+## Try receipt reuse in a scratch directory
+
+Use this example to see what makes a receipt fresh before setting up hooks in
+your project. Replace the zipapp path with the absolute path to your copy.
+
+```bash
+claimtrail=/absolute/path/to/claimtrail-handoff.pyz
+scratch=$(mktemp -d) || exit 1
+(
+  set -e
+  cd "$scratch"
+  printf 'first version\n' > sample.txt
+  cat > check-policy.json <<'JSON'
+{"check_id":"scratch-test","scope":["sample.txt"],"command":["cat","sample.txt"]}
+JSON
+  python3 "$claimtrail" check --policy ./check-policy.json
+  python3 "$claimtrail" handoff --policy ./check-policy.json
+  printf 'second version\n' > sample.txt
+  python3 "$claimtrail" handoff --policy ./check-policy.json
+) && printf 'Scratch directory: %s\n' "$scratch"
+```
+
+The first `handoff` reports `reused_receipt`. After the edit, `handoff`
+reports `ran_configured_check` and lists `sample.txt` in `initial.changed_paths`.
+Both handoffs should exit zero. The files and receipts stay in the scratch
+directory shown at the end.
+
 ## Read the handoff
 
 `.claimtrail/handoff.json` records the latest completed gate invocation, its
