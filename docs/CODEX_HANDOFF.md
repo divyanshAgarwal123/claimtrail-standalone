@@ -35,6 +35,18 @@ The preview lists the files that would be captured and any missing scope
 roots. It exits with code 1 when the scope has no files or includes a missing
 root. It does not execute the configured check or write a receipt.
 
+The zipapp built from this checkout can also look up the configured executable
+before you install the hooks.
+
+```bash
+python3 /absolute/path/to/claimtrail-handoff.pyz doctor --policy ./check-policy.json
+```
+
+`doctor` uses the project directory and the policy's `PATH` override. It reports
+the executable path in `resolved_executable`. A `null` result exits with code 1.
+The command performs path lookup without launching the executable or writing
+local state.
+
 Install the hooks when the scope looks right:
 
 ```bash

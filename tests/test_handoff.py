@@ -114,3 +114,27 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual(self.command("preview")["files"], ["missing.txt", "work.txt"])
         self.assertFalse((self.repo / "executed").exists())
         self.assertFalse(self.state.exists())
+
+    def test_doctor_reports_the_executable_using_the_policy_path_without_running_it(self):
+        tools = self.repo / "tools"
+        tools.mkdir()
+        runner = tools / "test-runner"
+        runner.write_text("#!/bin/sh\ntouch executed\n")
+        self.spec.update(command=[runner.name], env={"PATH": "tools"})
+        self.policy.write_text(json.dumps(self.spec))
+
+        self.assertIsNone(self.command("doctor", code=1)["resolved_executable"])
+        runner.chmod(0o700)
+        self.assertEqual(self.command("doctor"), {"check_id": "fixture", "executable": runner.name,
+                                                  "resolved_executable": str(runner)})
+        self.assertFalse((self.repo / "executed").exists())
+        self.assertFalse(self.state.exists())
+
+    def test_doctor_accepts_an_explicit_repo_relative_executable(self):
+        runner = self.repo / "test-runner"
+        runner.write_text("#!/bin/sh\nexit 0\n")
+        runner.chmod(0o700)
+        self.spec["command"] = ["./test-runner"]
+        self.policy.write_text(json.dumps(self.spec))
+
+        self.assertEqual(self.command("doctor")["resolved_executable"], str(runner))

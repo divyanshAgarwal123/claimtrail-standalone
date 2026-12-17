@@ -86,15 +86,18 @@ def install_codex(repo: Path, path: Path, spec: dict) -> dict:
             "next": "Review and trust the installed ClaimTrail hooks in Codex."}
 
 
-def runtime_fingerprint(repo: Path, spec: dict) -> str:
-    env = {**os.environ, **spec["env"]}
-    executable = spec["command"][0]
+def resolve_executable(repo: Path, executable: str, env: dict) -> Path | None:
     if "/" in executable:
-        resolved = repo / executable
+        candidate = shutil.which(str(repo / executable))
     else:
         search = os.pathsep.join(str(repo / part) for part in os.get_exec_path(env))
-        found = shutil.which(executable, path=search)
-        resolved = Path(found) if found else None
+        candidate = shutil.which(executable, path=search)
+    return Path(candidate) if candidate else None
+
+
+def runtime_fingerprint(repo: Path, spec: dict) -> str:
+    env = {**os.environ, **spec["env"]}
+    resolved = resolve_executable(repo, spec["command"][0], env)
     identity = None
     if resolved is not None and resolved.is_file():
         file = resolved.resolve(strict=True)
@@ -196,7 +199,7 @@ def hook_response(record: dict, event: dict) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version=f"ClaimTrail {VERSION}")
-    parser.add_argument("action", choices=("preview", "check", "handoff", "install-codex", "codex-start", "codex-stop"))
+    parser.add_argument("action", choices=("preview", "doctor", "check", "handoff", "install-codex", "codex-start", "codex-stop"))
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--policy", type=Path, required=True)
     parser.add_argument("--policy-sha256", help=argparse.SUPPRESS)
@@ -219,6 +222,12 @@ def main() -> int:
             raise ValueError("the selected policy changed; review it and reinstall the hooks")
         if is_hook and not args.policy_sha256:
             raise ValueError("the installed hook must pin the check policy")
+        if args.action == "doctor":
+            executable = spec["command"][0]
+            resolved = resolve_executable(repo, executable, {**os.environ, **spec["env"]})
+            print(json.dumps({"check_id": spec["check_id"], "executable": executable,
+                              "resolved_executable": str(resolved) if resolved else None}))
+            return 0 if resolved else 1
         if args.action == "preview":
             entries = snapshot(repo, spec)["files"]
             files = [entry["path"] for entry in entries if not entry.get("missing")]
