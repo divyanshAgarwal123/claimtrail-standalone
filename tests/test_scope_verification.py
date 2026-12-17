@@ -34,6 +34,10 @@ class ScopeVerificationTests(unittest.TestCase):
         receipt = receipt or run_check(self.root, spec)
         return verify(spec, receipt, observe(self.root, spec, receipt))
 
+    def test_policy_rejects_a_glob_that_excludes_a_declared_root(self):
+        with self.assertRaisesRegex(ValueError, 'src'):
+            policy({**self.spec, "exclude": ["s*"]})
+
     def test_fresh_and_content_restoration_with_timestamps_ignored(self):
         receipt = run_check(self.root, self.spec)
         self.assertEqual(self.verdict(receipt)["status"], "verified")

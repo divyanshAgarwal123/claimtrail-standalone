@@ -63,8 +63,9 @@ def policy(value: dict) -> dict:
         raise ValueError("provide literal scope roots and an optional exclude array")
     scope = sorted(set(relative(p) for p in scope))
     exclude = sorted(set(relative(p, pattern=True) for p in exclude))
-    if any(root in exclude for root in scope):
-        raise ValueError("a scope root cannot be excluded entirely")
+    for root in scope:
+        if any(fnmatch.fnmatchcase(root, pattern) for pattern in exclude):
+            raise ValueError(f"a scope root cannot be excluded entirely: {root}")
     if not isinstance(env, dict) or any(not isinstance(k, str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", k) or
                                         not isinstance(v, str) or "\0" in v for k, v in env.items()):
         raise ValueError("env must map environment variable names to strings")

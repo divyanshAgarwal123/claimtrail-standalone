@@ -198,8 +198,8 @@
       "sha256": "d7c46c6dd729a73959f36a7b8b6dd923bd92fdaa844a326207d295a29b61e7e3"
     },
     "src/scope_verification.py": {
-      "bytes": 15137,
-      "sha256": "831ef5bf045aca54c71241393afd8ce56ece0b285197357ea7889d8885beccfe"
+      "bytes": 15201,
+      "sha256": "327ed8fe3d79148d90c77014aa8b8ef3b190f43e3af7211569939001b7852b42"
     },
     "src/semantic_retrieval.py": {
       "bytes": 4409,
@@ -230,8 +230,8 @@
       "sha256": "220abca95d3598ed185b7835edc1a3017237718601ec1714398974068fd97683"
     },
     "tests/test_scope_verification.py": {
-      "bytes": 9783,
-      "sha256": "97d9f416b9d18acf5e197451801f76c4ec66ea6204cd083cd22e2271d334b989"
+      "bytes": 9965,
+      "sha256": "c37e4f3b66787531b9eba926c7facead9165b96bafbc7816acab97a4a00c5b7b"
     },
     "tests/test_server.py": {
       "bytes": 11917,
