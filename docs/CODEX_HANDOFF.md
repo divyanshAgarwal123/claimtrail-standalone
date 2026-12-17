@@ -24,7 +24,18 @@ argv array. The person installing the hook approves the command and worktree
 that it will execute against. Include `.claimtrail` in `exclude` if the scope
 includes the entire project.
 
-In the project directory:
+From the project directory, preview which files the policy covers before
+installing the hooks:
+
+```bash
+python3 /absolute/path/to/claimtrail-handoff.pyz preview --policy ./check-policy.json
+```
+
+The preview lists the files that would be captured and any missing scope
+roots. It exits with code 1 when the scope has no files or includes a missing
+root. It does not execute the configured check or write a receipt.
+
+Install the hooks when the scope looks right:
 
 ```bash
 python3 /absolute/path/to/claimtrail-handoff.pyz install-codex --policy ./check-policy.json

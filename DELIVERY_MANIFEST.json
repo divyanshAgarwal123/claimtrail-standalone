@@ -62,8 +62,8 @@
       "sha256": "b435802d573f163e9e286749fad5513d3e336215802fde4f97b643152441e92e"
     },
     "docs/CODEX_HANDOFF.md": {
-      "bytes": 5681,
-      "sha256": "159193fddf3f762114c2ec968b97f59edcb6db6cd22d8f2a94a308c7be2e27d4"
+      "bytes": 6115,
+      "sha256": "46b06be7e245cb0d56bbad6c24434ed3d4654a10eb320d483a4287ff085c526f"
     },
     "docs/PROJECT_OVERVIEW.md": {
       "bytes": 2038,
@@ -174,8 +174,8 @@
       "sha256": "5a279da304ed9d9d958441ac5789c88d5d7e7ec558fce17877a419e1f2bad823"
     },
     "src/handoff.py": {
-      "bytes": 12158,
-      "sha256": "70d691e042726468a86127a5dd1a24448e188c37e5be2600dbe7c479eb6064a6"
+      "bytes": 12641,
+      "sha256": "2b6eaa95b5900f7fb7bce79bfc95e0d7c8abbd239de008bcf2efc1fa6cb28cb5"
     },
     "src/identifier_retrieval.py": {
       "bytes": 3294,
@@ -222,8 +222,8 @@
       "sha256": "edd9feb38471882363dd3a88a0da35cb5d0c6a8f20ca70141542f35c129e3882"
     },
     "tests/test_handoff.py": {
-      "bytes": 5199,
-      "sha256": "1040a4dbb796a13a797f2693d8355a71429573d9c2b32c48de8a38f24052dff2"
+      "bytes": 5928,
+      "sha256": "06efdb06c4e0476a389eae45de27e9da4e8c5ece9576b1660fe6a5ff94eb9853"
     },
     "tests/test_review.py": {
       "bytes": 5699,

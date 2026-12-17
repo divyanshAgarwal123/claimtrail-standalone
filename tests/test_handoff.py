@@ -100,3 +100,17 @@ class HandoffTest(unittest.TestCase):
         self.spec["scope"] = ["."]
         self.policy.write_text(json.dumps(self.spec))
         self.assertIn("exclude .claimtrail", self.command("handoff", code=2)["result"]["reason"])
+
+    def test_preview_reports_scope_without_running_the_check_or_writing_a_receipt(self):
+        self.spec["scope"] = ["work.txt", "missing.txt"]
+        self.spec["command"] = [sys.executable, "-c", "open('executed', 'w').close()"]
+        self.policy.write_text(json.dumps(self.spec))
+
+        preview = self.command("preview", code=1)
+
+        self.assertEqual(preview, {"check_id": "fixture", "files": ["work.txt"],
+                                   "missing_roots": ["missing.txt"]})
+        (self.repo / "missing.txt").touch()
+        self.assertEqual(self.command("preview")["files"], ["missing.txt", "work.txt"])
+        self.assertFalse((self.repo / "executed").exists())
+        self.assertFalse(self.state.exists())

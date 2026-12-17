@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 from cli_paths import allowed_path
-from scope_verification import digest, observe, policy, run_check, seal, verify, write_json
+from scope_verification import digest, observe, policy, run_check, seal, snapshot, verify, write_json
 
 STATE_DIR = ".claimtrail"
 HOOK_NAME = "ClaimTrail handoff"
@@ -196,7 +196,7 @@ def hook_response(record: dict, event: dict) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version=f"ClaimTrail {VERSION}")
-    parser.add_argument("action", choices=("check", "handoff", "install-codex", "codex-start", "codex-stop"))
+    parser.add_argument("action", choices=("preview", "check", "handoff", "install-codex", "codex-start", "codex-stop"))
     parser.add_argument("--repo", type=Path, default=Path.cwd())
     parser.add_argument("--policy", type=Path, required=True)
     parser.add_argument("--policy-sha256", help=argparse.SUPPRESS)
@@ -219,6 +219,13 @@ def main() -> int:
             raise ValueError("the selected policy changed; review it and reinstall the hooks")
         if is_hook and not args.policy_sha256:
             raise ValueError("the installed hook must pin the check policy")
+        if args.action == "preview":
+            entries = snapshot(repo, spec)["files"]
+            files = [entry["path"] for entry in entries if not entry.get("missing")]
+            missing_roots = [entry["path"] for entry in entries if entry.get("missing")]
+            print(json.dumps({"check_id": spec["check_id"], "files": files,
+                              "missing_roots": missing_roots}))
+            return 0 if files and not missing_roots else 1
         if args.action == "install-codex":
             print(json.dumps(install_codex(repo, path, spec)))
             return 0
