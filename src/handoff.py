@@ -183,12 +183,13 @@ def hook_event(action: str, repo: Path) -> dict | None:
     return event
 
 
-def hook_response(record: dict, event: dict) -> dict:
+def hook_response(record: dict, event: dict, *, record_written: bool = True) -> dict:
     if record["ready"]:
         return {}
     result = record["result"]
-    message = (f"ClaimTrail handoff held ({result['status']}). {result['reason']} "
-               f"See {STATE_DIR}/handoff.json if a result was written.")
+    message = f"ClaimTrail handoff held ({result['status']}). {result['reason']}"
+    if record_written:
+        message += f" See {STATE_DIR}/handoff.json if a result was written."
     response = {"systemMessage": message}
     if not event.get("stop_hook_active"):
         response.update(decision="block", reason=(
@@ -213,12 +214,12 @@ def main() -> int:
             raise ValueError("the handoff workflow currently requires macOS or Linux")
         # The installed command binds the root, policy and digest. Hook input cannot select them.
         repo = args.repo.resolve(strict=True) if is_hook else allowed_path(args.repo)
-        path = allowed_path(args.policy, root=repo)
         if is_hook:
             event = hook_event(args.action, repo)
             if event is None:
                 print("{}")
                 return 0
+        path = allowed_path(args.policy, root=repo)
         spec = check_configuration(path)
         if args.policy_sha256 is not None and digest(spec) != args.policy_sha256:
             raise ValueError("the selected policy changed; review it and reinstall the hooks")
@@ -261,11 +262,15 @@ def main() -> int:
         print(json.dumps(record))
         return 0 if record["ready"] else 1
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        record = {"ready": False, "result": {"status": "invalid", "reason": str(exc)}}
+        if args.action == "codex-stop" and event:
+            print(json.dumps(hook_response(record, event, record_written=False)))
+            return 0
         if is_hook:
             message = f"ClaimTrail hook could not verify this handoff: {exc}"
             print(json.dumps({"systemMessage": message}))
             return 0
-        print(json.dumps({"ready": False, "result": {"status": "invalid", "reason": str(exc)}}))
+        print(json.dumps(record))
         return 2
 
 

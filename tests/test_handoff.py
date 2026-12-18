@@ -105,6 +105,20 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual(self.hook(installed, "Stop")["decision"], "block")
         self.assertNotIn("decision", self.hook(installed, "Stop", stop_hook_active=True))
 
+    def test_stop_reports_a_changed_policy_in_one_continuation(self):
+        installed = self.command("install-codex")
+        self.spec["description"] = "Changed after installation"
+        self.policy.write_text(json.dumps(self.spec))
+
+        first = self.hook(installed, "Stop")
+        self.assertEqual(first["decision"], "block")
+        self.assertIn("invalid", first["reason"])
+        self.assertIn("policy changed", first["systemMessage"])
+        repeated = self.hook(installed, "Stop", stop_hook_active=True)
+        self.assertNotIn("decision", repeated)
+        self.assertIn("policy changed", repeated["systemMessage"])
+        self.assertFalse(self.state.exists())
+
     def test_corrupt_receipt_is_held_and_can_be_recaptured(self):
         self.command("check")
         (self.state / "receipt.json").write_text("{")
