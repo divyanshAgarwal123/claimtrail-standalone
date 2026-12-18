@@ -84,8 +84,8 @@ def workspace_id(root: Path) -> str:
     return hashlib.sha256(str(root.resolve()).encode()).hexdigest()
 
 
-def snapshot(root: Path, spec: dict) -> dict:
-    """Hash all files, including untracked/ignored files, except explicit exclusions."""
+def scope_files(root: Path, spec: dict, *, hash_contents: bool) -> list[dict]:
+    """Enumerate the files and missing roots selected by a policy."""
     root = root.resolve(strict=True)
     found = {}
 
@@ -108,6 +108,9 @@ def snapshot(root: Path, spec: dict) -> dict:
             raise ValueError("non-regular file in scope: " + name)
         if before.st_size > 50_000_000 or len(found) >= 20_000:
             raise ValueError("scope exceeds local capture limits")
+        if not hash_contents:
+            found[name] = {"path": name}
+            return
         data = path.read_bytes()
         after = path.stat()
         if (before.st_ino, before.st_size, before.st_mtime_ns) != (after.st_ino, after.st_size, after.st_mtime_ns):
@@ -121,7 +124,12 @@ def snapshot(root: Path, spec: dict) -> dict:
         if any(p.is_symlink() for p in [target, *target.parents] if p != root and root in p.parents):
             raise ValueError("symlink ancestor in declared scope: " + name)
         visit(target)
-    files = [found[k] for k in sorted(found)]
+    return [found[k] for k in sorted(found)]
+
+
+def snapshot(root: Path, spec: dict) -> dict:
+    """Hash all files, including untracked/ignored files, except explicit exclusions."""
+    files = scope_files(root, spec, hash_contents=True)
     return {"files": files, "sha256": digest(files)}
 
 

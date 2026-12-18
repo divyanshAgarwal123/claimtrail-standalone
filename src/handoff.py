@@ -14,7 +14,7 @@ import time
 from pathlib import Path
 
 from cli_paths import allowed_path
-from scope_verification import digest, observe, policy, run_check, seal, snapshot, verify, write_json
+from scope_verification import digest, observe, policy, run_check, scope_files, seal, verify, write_json
 
 STATE_DIR = ".claimtrail"
 HOOK_NAME = "ClaimTrail handoff"
@@ -231,7 +231,7 @@ def main() -> int:
                               "resolved_executable": str(resolved) if resolved else None}))
             return 0 if resolved else 1
         if args.action == "preview":
-            entries = snapshot(repo, spec)["files"]
+            entries = scope_files(repo, spec, hash_contents=False)
             files = [entry["path"] for entry in entries if not entry.get("missing")]
             missing_roots = [entry["path"] for entry in entries if entry.get("missing")]
             print(json.dumps({"check_id": spec["check_id"], "files": files,

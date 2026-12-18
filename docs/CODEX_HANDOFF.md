@@ -33,7 +33,8 @@ python3 /absolute/path/to/claimtrail-handoff.pyz preview --policy ./check-policy
 
 The preview lists the files that would be captured and any missing scope
 roots. It exits with code 1 when the scope has no files or includes a missing
-root. It does not execute the configured check or write a receipt.
+root. It inspects paths and file metadata without reading file contents,
+executing the configured check, or writing a receipt.
 
 The zipapp built from this checkout can also look up the configured executable
 before you install the hooks.

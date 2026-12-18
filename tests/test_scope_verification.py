@@ -8,9 +8,10 @@ import tempfile
 import unittest
 from datetime import timedelta
 from pathlib import Path
+from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from scope_verification import (at, changed, digest, observe, policy, run_check, seal,
+from scope_verification import (at, changed, digest, observe, policy, run_check, scope_files, seal,
                                 snapshot, verify, write_json)
 
 
@@ -28,6 +29,13 @@ class ScopeVerificationTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_scope_listing_does_not_open_file_contents(self):
+        spec = policy({**self.spec, "scope": [*self.spec["scope"], "missing.txt"]})
+        with patch.object(Path, "read_bytes", side_effect=AssertionError("scope listing read a file")):
+            files = scope_files(self.root, spec, hash_contents=False)
+        self.assertEqual(files, [{"path": "config.json"}, {"path": "missing.txt", "missing": True},
+                                 {"path": "src/a.py"}, {"path": "tests.py"}])
 
     def verdict(self, receipt=None, spec=None):
         spec = spec or self.spec
