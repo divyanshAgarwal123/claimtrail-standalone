@@ -60,6 +60,21 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual(self.command("check", code=1)["result"]["status"], "failed")
         self.assertEqual(self.command("handoff", code=1)["action"], "held")
 
+    def test_handoff_preserves_a_saved_launch_error_without_rerunning(self):
+        self.spec["command"] = ["./missing-check"]
+        self.policy.write_text(json.dumps(self.spec))
+        captured = self.command("check", code=1)["result"]
+        self.assertEqual(captured["status"], "launch_error")
+        self.assertIn("missing-check", captured["reason"])
+        saved = (self.state / "receipt.json").read_bytes()
+
+        handoff = self.command("handoff", code=1)
+
+        self.assertEqual(handoff["action"], "held")
+        self.assertEqual(handoff["result"]["status"], captured["status"])
+        self.assertEqual(handoff["result"]["reason"], captured["reason"])
+        self.assertEqual((self.state / "receipt.json").read_bytes(), saved)
+
     def test_runtime_change_forces_a_new_check(self):
         self.command("check", env={"TZ": "UTC"})
         record = self.command("handoff", env={"TZ": "America/New_York"})

@@ -152,8 +152,10 @@ def run_gate(repo: Path, spec: dict, capture: bool, event: dict) -> tuple[dict, 
                 result = {**result, "status": "runtime_changed",
                           "reason": "The check runtime fingerprint changed during capture."}
 
-        if execution and execution["launch_error"]:
-            result = {**result, "status": "launch_error", "reason": execution["launch_error"]}
+        if result["status"] == "unresolved" and receipt is not None:
+            launch_error = receipt["execution"].get("launch_error")
+            if launch_error:
+                result = {**result, "status": "launch_error", "reason": launch_error}
         record = {
             "schema": "claimtrail.handoff.v1", "ready": result["status"] == "verified",
             "action": action, "trigger": event.get("hook_event_name") or ("check" if capture else "handoff"),
