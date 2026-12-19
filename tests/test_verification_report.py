@@ -55,6 +55,14 @@ class VerificationReportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "missing required fields: observation"):
             load_report(self.path, allowed_root=self.root)
 
+    def test_report_rejects_blank_case_ids(self):
+        for case_id in ("", " \t\n"):
+            with self.subTest(case_id=case_id):
+                self.case["id"] = case_id
+                write_json(self.path, self.report)
+                with self.assertRaisesRegex(ValueError, "invalid or duplicate verification case id"):
+                    load_report(self.path, allowed_root=self.root)
+
     def test_http_read_only_report_and_changed_source_protection(self):
         write_json(self.path, self.report)
         server = ReviewServer(("127.0.0.1", 0), Handler, None, None, self.root / "unused-labels.json", verification_report=self.path, allowed_root=self.root)

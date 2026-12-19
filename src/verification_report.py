@@ -32,7 +32,7 @@ def load_report(path: Path, allowed_root: Optional[Path] = None) -> dict:
             fields = ", ".join(sorted(missing))
             raise ValueError(f"verification case {index} missing required fields: {fields}")
         cid = case["id"]
-        if not isinstance(cid, str) or cid in seen:
+        if not isinstance(cid, str) or not cid.strip() or cid in seen:
             raise ValueError("invalid or duplicate verification case id")
         seen.add(cid)
         result = verify(case["policy"], case.get("receipt"), case["observation"])
