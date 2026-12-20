@@ -55,6 +55,13 @@ class HandoffTest(unittest.TestCase):
         self.assertEqual(record["initial"]["changed_paths"], ["work.txt"])
         self.assertTrue(record["ready"])
 
+    def test_handoff_reuses_utf8_receipt_under_c_locale(self):
+        self.spec["description"] = "Vérifier les tests"
+        self.policy.write_text(json.dumps(self.spec, ensure_ascii=False), encoding="utf-8")
+        env = {"LC_ALL": "C", "PYTHONCOERCECLOCALE": "0", "PYTHONUTF8": "0"}
+        self.assertTrue(self.command("handoff", env=env)["ready"])
+        self.assertEqual(self.command("handoff", env=env)["action"], "reused_receipt")
+
     def test_failed_result_holds_without_rerun(self):
         self.source.write_text("fail")
         self.assertEqual(self.command("check", code=1)["result"]["status"], "failed")

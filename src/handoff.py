@@ -28,7 +28,7 @@ def invocation(action: str, repo: Path, path: Path, pin: str) -> str:
 
 
 def check_configuration(path: Path) -> dict:
-    spec = policy(json.loads(path.read_text()))
+    spec = policy(json.loads(path.read_text(encoding="utf-8")))
     for root in spec["scope"]:
         if root.startswith(STATE_DIR + "/") or root == STATE_DIR:
             raise ValueError("keep ClaimTrail state outside the check scope")
@@ -56,7 +56,7 @@ def install_codex(repo: Path, path: Path, spec: dict) -> dict:
         raise ValueError("the Codex adapter currently requires macOS or Linux")
     directory = local_directory(repo, ".codex")
     destination = local_file(directory, "hooks.json")
-    config = json.loads(destination.read_text()) if destination.exists() else {"hooks": {}}
+    config = json.loads(destination.read_text(encoding="utf-8")) if destination.exists() else {"hooks": {}}
     if not isinstance(config, dict) or not isinstance(config.setdefault("hooks", {}), dict):
         raise ValueError("expected a Codex hooks object")
     pin = digest(spec)
@@ -128,7 +128,7 @@ def run_gate(repo: Path, spec: dict, capture: bool, event: dict) -> tuple[dict, 
         initial = {"status": "capture_requested", "reason": "The configured check was requested."}
         if not capture:
             try:
-                receipt = json.loads(receipt_file.read_text()) if receipt_file.exists() else None
+                receipt = json.loads(receipt_file.read_text(encoding="utf-8")) if receipt_file.exists() else None
                 initial = verify(spec, receipt, observe(repo, spec, receipt))
                 if initial["status"] == "verified" and receipt.get("handoff_runtime_sha256") != runtime:
                     initial = {**initial, "status": "runtime_mismatch",

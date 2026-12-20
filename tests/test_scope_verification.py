@@ -180,6 +180,26 @@ class ScopeVerificationTests(unittest.TestCase):
         self.assertEqual(subprocess.run(command, capture_output=True, env=env).returncode, 2)
         self.assertEqual(json.loads(spec_path.read_text()), self.spec)
 
+    def test_cli_preserves_utf8_policy_and_receipt_under_c_locale(self):
+        directory = self.root.parent
+        spec_path = directory / "policy.json"
+        receipt = directory / "receipt.json"
+        description = "Vérifier les tests"
+        spec_path.write_text(json.dumps({**self.spec, "description": description}, ensure_ascii=False),
+                             encoding="utf-8")
+        cli = Path(__file__).resolve().parents[1] / "src/scope_verification.py"
+        env = {**os.environ, "CLAIMTRAIL_ALLOWED_ROOT": str(directory), "LC_ALL": "C",
+               "PYTHONCOERCECLOCALE": "0", "PYTHONUTF8": "0"}
+        for action in ("run", "verify"):
+            result = subprocess.run(
+                [sys.executable, "-B", str(cli), action, "--repo", str(self.root),
+                 "--policy", str(spec_path), "--receipt", str(receipt)],
+                capture_output=True, text=True, env=env,
+            )
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(json.loads(result.stdout)["status"], "verified")
+        self.assertEqual(json.loads(receipt.read_text(encoding="utf-8"))["policy"]["description"], description)
+
 
 if __name__ == "__main__":
     unittest.main()
